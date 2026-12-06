@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { createServiceRoleSupabase } from '@rifad/supabase/service-role';
 import { products } from '@/config/products';
-import { redirect } from '@/i18n/navigation';
+import { Link, redirect } from '@/i18n/navigation';
 import { toLocale, type Locale } from '@/i18n/routing';
 import { getCurrentUser } from '@/server/session';
 
@@ -149,7 +149,7 @@ export default async function Page({ params }: PageProps) {
     supabase
       .from('store_orders')
       .select(
-        'id, created_at, customer_name, email, city, total, store_order_items(slug, name_ar, name_en, quantity, line_total)',
+        'id, created_at, customer_name, email, phone, city, address, payment, subtotal, shipping, total, store_order_items(slug, name_ar, name_en, unit_price, quantity, line_total)',
       )
       .order('created_at', { ascending: false })
       .limit(100),
@@ -216,7 +216,12 @@ export default async function Page({ params }: PageProps) {
                 {rows.map((row) => (
                   <tr key={row.id} className="border-t border-cream-300 align-top">
                     <td className="p-4">
-                      <p className="font-medium text-burgundy-900">{row.id}</p>
+                      <Link
+                        href={`/admin/orders/${row.id}`}
+                        className="font-medium text-burgundy-900 underline decoration-cream-300 underline-offset-4 hover:decoration-burgundy-900"
+                      >
+                        {row.id}
+                      </Link>
                       <p className="text-xs text-ink-500">
                         {dateFormat.format(new Date(row.created_at))}
                       </p>
