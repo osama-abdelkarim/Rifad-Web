@@ -3,7 +3,7 @@
 import { cartLinesSchema, checkoutCustomerSchema } from '@rifad/validators';
 import { calculateTotals } from '@/config/checkout';
 import { products } from '@/config/products';
-import { addOrder } from '@/server/excelDb';
+import { addOrder } from '@/server/database';
 import { getCurrentUser } from '@/server/session';
 import {
   toCheckoutErrorCode,
@@ -23,7 +23,7 @@ function newOrderId() {
 /**
  * ينشئ الطلب على السيرفر: يتحقق من المدخلات، ويتأكد من تسجيل الدخول،
  * ويعيد حساب الأسعار والمجاميع من الكتالوج (لا يصدّق أي سعر قادم من المتصفح)،
- * ثم يحفظه في ملف Excel (شيتا Orders و OrderItems).
+ * ثم يحفظه في قاعدة البيانات.
  */
 export async function placeOrderAction(input: {
   lines: unknown;
@@ -45,7 +45,12 @@ export async function placeOrderAction(input: {
     return { ok: false, error: toCheckoutErrorCode(parsedLines.error.issues[0]?.message) };
   }
 
-  const user = await getCurrentUser().catch(() => null);
+  let user: Awaited<ReturnType<typeof getCurrentUser>>;
+  try {
+    user = await getCurrentUser();
+  } catch {
+    return { ok: false, error: 'unavailable' };
+  }
   if (!user) return { ok: false, error: 'unauthenticated' };
 
   // دمج السطور المكررة وإعادة التسعير من الكتالوج
@@ -108,7 +113,6 @@ export async function placeOrderAction(input: {
       })),
     });
   } catch {
-    // غالبًا ملف Excel مفتوح في برنامج Excel (مقفول للكتابة)
     return { ok: false, error: 'unavailable' };
   }
 

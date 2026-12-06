@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { cookies } from 'next/headers';
-import { findUserById } from './excelDb';
+import { findUserById } from './database';
 
 const COOKIE = 'rifad_session';
 const MAX_AGE = 60 * 60 * 24 * 7; // أسبوع
@@ -50,17 +50,18 @@ export async function getCurrentUser(): Promise<SessionUser | null> {
   const actual = Buffer.from(signature);
   if (expected.length !== actual.length || !timingSafeEqual(expected, actual)) return null;
 
+  let data: { uid?: unknown; exp?: unknown };
   try {
-    const data = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as {
+    data = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as {
       uid?: unknown;
       exp?: unknown;
     };
-    if (typeof data.uid !== 'string' || typeof data.exp !== 'number') return null;
-    if (data.exp < Math.floor(Date.now() / 1000)) return null;
-
-    const user = await findUserById(data.uid);
-    return user ? { id: user.id, fullName: user.fullName, email: user.email } : null;
   } catch {
     return null;
   }
+  if (typeof data.uid !== 'string' || typeof data.exp !== 'number') return null;
+  if (data.exp < Math.floor(Date.now() / 1000)) return null;
+
+  const user = await findUserById(data.uid);
+  return user ? { id: user.id, fullName: user.fullName, email: user.email } : null;
 }

@@ -4,7 +4,7 @@ import { getLocale } from 'next-intl/server';
 import { loginSchema, registerSchema } from '@rifad/validators';
 import { redirect } from '@/i18n/navigation';
 import { toLocale } from '@/i18n/routing';
-import { createUser, findUserByEmail } from '@/server/excelDb';
+import { createUser, findUserByEmail } from '@/server/database';
 import { hashPassword, verifyPassword } from '@/server/password';
 import { createSession, destroySession } from '@/server/session';
 import { sanitizeNext } from './next';

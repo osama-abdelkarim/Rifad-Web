@@ -13,6 +13,7 @@
     "@rifad/tokens": "workspace:*",
     "@rifad/ui": "workspace:*",
     "@rifad/validators": "workspace:*",
+    "@supabase/supabase-js": "^2.58.0",
     "exceljs": "^4.4.0",
     "lucide-react": "^0.545.0",
     "next": "^16.0.0",

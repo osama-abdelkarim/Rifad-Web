@@ -7,7 +7,6 @@ const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
-  serverExternalPackages: ['exceljs'],
   transpilePackages: ['@rifad/ui', '@rifad/supabase', '@rifad/validators'],
   images: {
     formats: ['image/avif', 'image/webp'],

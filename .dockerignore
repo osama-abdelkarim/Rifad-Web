@@ -1,0 +1,11 @@
+.git
+.next
+.turbo
+.vercel
+**/node_modules
+**/.next
+**/.turbo
+**/data
+.env
+.env.*
+!.env.example
