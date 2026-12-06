@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { setRequestLocale } from 'next-intl/server';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { createServiceRoleSupabase } from '@rifad/supabase/service-role';
 import { products } from '@/config/products';
 import { redirect } from '@/i18n/navigation';
@@ -50,7 +50,6 @@ const text = {
     items: 'المنتجات',
     total: 'الإجمالي',
     catalogue: 'منتجات الكتالوج',
-    currency: 'ر.س',
   },
   en: {
     title: 'Dashboard',
@@ -69,7 +68,6 @@ const text = {
     items: 'Items',
     total: 'Total',
     catalogue: 'Catalogue products',
-    currency: 'SAR',
   },
 } as const;
 
@@ -98,11 +96,11 @@ function cairoDayStart(now = new Date()) {
   return Date.UTC(get('year'), get('month') - 1, get('day')) - offset;
 }
 
-function money(value: number, locale: Locale) {
+function money(value: number, locale: Locale, currency: string) {
   const formatted = new Intl.NumberFormat(locale === 'ar' ? 'ar-EG' : 'en-US', {
     maximumFractionDigits: 2,
   }).format(value);
-  return `${formatted} ${text[locale].currency}`;
+  return `${formatted} ${currency}`;
 }
 
 function StatCard({ label, value }: { label: string; value: string }) {
@@ -122,6 +120,8 @@ export default async function Page({ params }: PageProps) {
   const locale = toLocale((await params).locale);
   setRequestLocale(locale);
   const t = text[locale];
+  const catalogText = await getTranslations({ locale, namespace: 'catalog.product' });
+  const currency = catalogText('currency');
 
   const user = await getCurrentUser().catch(() => null);
   if (!user) {
@@ -179,7 +179,7 @@ export default async function Page({ params }: PageProps) {
       {loaded ? (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <StatCard label={t.todayOrders} value={String(todays.length)} />
-          <StatCard label={t.sales} value={money(todaySales, locale)} />
+          <StatCard label={t.sales} value={money(todaySales, locale, currency)} />
           <StatCard label={t.customers} value={String(customers.count ?? 0)} />
           <StatCard label={t.products} value={String(products.length)} />
         </div>
@@ -237,7 +237,7 @@ export default async function Page({ params }: PageProps) {
                       </ul>
                     </td>
                     <td className="p-4 font-medium text-burgundy-900">
-                      {money(Number(row.total), locale)}
+                      {money(Number(row.total), locale, currency)}
                     </td>
                   </tr>
                 ))}
@@ -253,7 +253,7 @@ export default async function Page({ params }: PageProps) {
           {products.map((product) => (
             <li key={product.slug} className="flex items-center justify-between gap-3 text-sm">
               <span className="text-ink-900">{product.name[locale]}</span>
-              <span className="text-ink-500">{money(product.price, locale)}</span>
+              <span className="text-ink-500">{money(product.price, locale, currency)}</span>
             </li>
           ))}
         </ul>
