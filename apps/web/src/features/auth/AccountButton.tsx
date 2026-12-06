@@ -1,28 +1,27 @@
 'use client';
 
-import { LogOut, User } from 'lucide-react';
+import { User } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { TransitionLink } from '@/components/navigation/TransitionLink';
-import { useRouter } from '@/i18n/navigation';
-import { logoutAction } from './actions';
-import { AUTH_CHANGED_EVENT, useUser } from './useUser';
 
 const buttonClass =
-  'grid size-11 place-items-center rounded-full text-burgundy-800 transition-colors hover:bg-burgundy-100';
+  'grid size-11 place-items-center overflow-hidden rounded-full text-burgundy-800 transition-colors hover:bg-burgundy-100';
 
-/** زر الحساب في الهيدر: دخول للزائر، وخروج للمستخدم المسجّل. */
-export function AccountButton() {
+type AccountButtonProps = {
+  user: { fullName: string; avatarUrl: string | null } | null;
+};
+
+function initialsOf(fullName: string) {
+  return fullName
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? '')
+    .join('');
+}
+
+/** زر الحساب في الهيدر: دخول للزائر، وصفحة الحساب للمستخدم المسجّل. */
+export function AccountButton({ user }: AccountButtonProps) {
   const t = useTranslations('account');
-  const router = useRouter();
-  const { user, ready } = useUser();
-
-  async function signOut() {
-    await logoutAction();
-    window.dispatchEvent(new Event(AUTH_CHANGED_EVENT));
-    router.refresh();
-  }
-
-  if (!ready) return <span className="size-11" aria-hidden="true" />;
 
   if (!user) {
     return (
@@ -33,14 +32,26 @@ export function AccountButton() {
   }
 
   return (
-    <button
-      type="button"
-      onClick={signOut}
-      aria-label={t('logout')}
+    <TransitionLink
+      href="/account"
+      aria-label={t('login')}
       title={user.fullName}
       className={buttonClass}
     >
-      <LogOut className="size-6" strokeWidth={1.6} aria-hidden="true" />
-    </button>
+      {user.avatarUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={user.avatarUrl}
+          alt={user.fullName}
+          width={44}
+          height={44}
+          className="size-11 object-cover"
+        />
+      ) : (
+        <span className="grid size-11 place-items-center rounded-full bg-burgundy-100 text-sm font-semibold text-burgundy-900">
+          {initialsOf(user.fullName)}
+        </span>
+      )}
+    </TransitionLink>
   );
 }
