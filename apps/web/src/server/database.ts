@@ -6,6 +6,7 @@ export type UserRecord = {
   email: string;
   passwordHash: string;
   createdAt: string;
+  role: 'user' | 'admin';
 };
 
 function mapUser(row: {
@@ -14,6 +15,7 @@ function mapUser(row: {
   email: string;
   password_hash: string;
   created_at: string;
+  role: string | null;
 }): UserRecord {
   return {
     id: row.id,
@@ -21,6 +23,7 @@ function mapUser(row: {
     email: row.email,
     passwordHash: row.password_hash,
     createdAt: row.created_at,
+    role: row.role === 'admin' ? 'admin' : 'user',
   };
 }
 
@@ -28,7 +31,7 @@ export async function findUserByEmail(email: string) {
   const supabase = createServiceRoleSupabase();
   const { data, error } = await supabase
     .from('store_users')
-    .select('id, full_name, email, password_hash, created_at')
+    .select('id, full_name, email, password_hash, created_at, role')
     .eq('email', email.trim().toLowerCase())
     .maybeSingle();
 
@@ -40,7 +43,7 @@ export async function findUserById(id: string) {
   const supabase = createServiceRoleSupabase();
   const { data, error } = await supabase
     .from('store_users')
-    .select('id, full_name, email, password_hash, created_at')
+    .select('id, full_name, email, password_hash, created_at, role')
     .eq('id', id)
     .maybeSingle();
 
@@ -57,7 +60,7 @@ export async function createUser(input: { fullName: string; email: string; passw
       email: input.email.trim().toLowerCase(),
       password_hash: input.passwordHash,
     })
-    .select('id, full_name, email, password_hash, created_at')
+    .select('id, full_name, email, password_hash, created_at, role')
     .single();
 
   if (error?.code === '23505') return null;
