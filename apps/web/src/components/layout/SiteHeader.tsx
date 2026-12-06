@@ -10,20 +10,24 @@ import { MobileNav } from './MobileNav';
 import { NavLinks } from './NavLinks';
 import { getCurrentUser } from '@/server/session';
 
-/** هل صاحب الجلسة الحالية admin؟ */
-async function isAdminSession() {
+type HeaderAccount = { fullName: string; avatarUrl: string | null; admin: boolean };
+
+/** بيانات صاحب الجلسة الحالية للهيدر (الاسم والصورة ودور الإدارة). */
+async function loadHeaderAccount(): Promise<HeaderAccount | null> {
   try {
     const user = await getCurrentUser();
-    if (!user) return false;
+    if (!user) return null;
     const supabase = createServiceRoleSupabase();
     const { data, error } = await supabase
       .from('store_users')
-      .select('role')
+      .select('full_name, avatar_url, role')
       .eq('id', user.id)
       .maybeSingle();
-    return !error && data?.role === 'admin';
+    if (error || !data) return null;
+    const row = data as { full_name: string; avatar_url: string | null; role: string | null };
+    return { fullName: row.full_name, avatarUrl: row.avatar_url ?? null, admin: row.role === 'admin' };
   } catch {
-    return false;
+    return null;
   }
 }
 
@@ -31,7 +35,8 @@ export async function SiteHeader() {
   const site = await getTranslations('site');
   const a11y = await getTranslations('a11y');
   const locale = await getLocale();
-  const admin = await isAdminSession();
+  const account = await loadHeaderAccount();
+  const admin = account?.admin ?? false;
   const dashboardLabel = locale === 'ar' ? 'لوحة التحكم' : 'Dashboard';
 
   return (
@@ -68,7 +73,9 @@ export async function SiteHeader() {
               <span>{dashboardLabel}</span>
             </TransitionLink>
           ) : null}
-          <AccountButton />
+          <AccountButton
+            user={account ? { fullName: account.fullName, avatarUrl: account.avatarUrl } : null}
+          />
           <CartButton />
           <span className="hidden h-7 w-px bg-cream-300 sm:block" aria-hidden="true" />
           <LanguageSwitcher />
