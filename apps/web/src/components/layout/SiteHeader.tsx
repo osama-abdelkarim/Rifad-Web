@@ -1,15 +1,38 @@
 import Image from 'next/image';
-import { useTranslations } from 'next-intl';
+import { LayoutDashboard } from 'lucide-react';
+import { getLocale, getTranslations } from 'next-intl/server';
+import { createServiceRoleSupabase } from '@rifad/supabase/service-role';
 import { TransitionLink } from '@/components/navigation/TransitionLink';
 import { AccountButton } from '@/features/auth/AccountButton';
 import { CartButton } from './CartButton';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { MobileNav } from './MobileNav';
 import { NavLinks } from './NavLinks';
+import { getCurrentUser } from '@/server/session';
 
-export function SiteHeader() {
-  const site = useTranslations('site');
-  const a11y = useTranslations('a11y');
+/** هل صاحب الجلسة الحالية admin؟ */
+async function isAdminSession() {
+  try {
+    const user = await getCurrentUser();
+    if (!user) return false;
+    const supabase = createServiceRoleSupabase();
+    const { data, error } = await supabase
+      .from('store_users')
+      .select('role')
+      .eq('id', user.id)
+      .maybeSingle();
+    return !error && data?.role === 'admin';
+  } catch {
+    return false;
+  }
+}
+
+export async function SiteHeader() {
+  const site = await getTranslations('site');
+  const a11y = await getTranslations('a11y');
+  const locale = await getLocale();
+  const admin = await isAdminSession();
+  const dashboardLabel = locale === 'ar' ? 'لوحة التحكم' : 'Dashboard';
 
   return (
     <header className="site-header relative z-30 bg-cream-100">
@@ -35,6 +58,16 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-1.5 sm:gap-2">
+          {admin ? (
+            <TransitionLink
+              href="/admin"
+              aria-label={dashboardLabel}
+              className="hidden items-center gap-2 rounded-full px-3 py-2 text-sm font-medium text-burgundy-800 transition-colors hover:bg-burgundy-100 sm:flex"
+            >
+              <LayoutDashboard className="size-5" strokeWidth={1.6} aria-hidden="true" />
+              <span>{dashboardLabel}</span>
+            </TransitionLink>
+          ) : null}
           <AccountButton />
           <CartButton />
           <span className="hidden h-7 w-px bg-cream-300 sm:block" aria-hidden="true" />
