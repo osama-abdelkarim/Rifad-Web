@@ -86,6 +86,11 @@ const text = {
   },
 } as const;
 
+const paymentLabels: Record<string, { ar: string; en: string }> = {
+  cod: { ar: 'الدفع عند الاستلام', en: 'Cash on delivery' },
+  card: { ar: 'بطاقة عند الاستلام', en: 'Card on delivery' },
+};
+
 function money(value: number, locale: Locale, currency: string) {
   const formatted = new Intl.NumberFormat(locale === 'ar' ? 'ar-EG' : 'en-US', {
     maximumFractionDigits: 2,
@@ -147,7 +152,7 @@ export default async function Page({ params }: PageProps) {
     { label: t.phone, value: order.phone },
     { label: t.city, value: order.city },
     { label: t.address, value: order.address },
-    { label: t.payment, value: order.payment },
+    { label: t.payment, value: paymentLabels[order.payment]?.[locale] ?? order.payment },
   ];
 
   return (
