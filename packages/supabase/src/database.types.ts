@@ -11,6 +11,7 @@ export type Database = {
           password_hash: string;
           created_at: string;
           role: string;
+          avatar_url: string | null;
         };
         Insert: {
           id?: string;
@@ -19,6 +20,7 @@ export type Database = {
           password_hash: string;
           created_at?: string;
           role?: string;
+          avatar_url?: string | null;
         };
         Update: {
           id?: string;
@@ -27,6 +29,7 @@ export type Database = {
           password_hash?: string;
           created_at?: string;
           role?: string;
+          avatar_url?: string | null;
         };
         Relationships: [];
       };
