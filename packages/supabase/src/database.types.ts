@@ -47,6 +47,8 @@ export type Database = {
           subtotal: number;
           shipping: number;
           total: number;
+          status: string;
+          updated_at: string;
         };
         Insert: {
           id: string;
@@ -61,6 +63,8 @@ export type Database = {
           subtotal: number;
           shipping: number;
           total: number;
+          status?: string;
+          updated_at?: string;
         };
         Update: {
           id?: string;
@@ -75,6 +79,8 @@ export type Database = {
           subtotal?: number;
           shipping?: number;
           total?: number;
+          status?: string;
+          updated_at?: string;
         };
         Relationships: [
           {
@@ -123,6 +129,60 @@ export type Database = {
             referencedColumns: ['id'];
           },
         ];
+      };
+      store_products: {
+        Row: {
+          slug: string;
+          name_ar: string;
+          name_en: string;
+          description_ar: string;
+          description_en: string;
+          category_slug: string;
+          icon: string;
+          image: string | null;
+          price: number;
+          compare_at_price: number | null;
+          sales: number;
+          stock: number;
+          is_active: boolean;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          slug: string;
+          name_ar: string;
+          name_en: string;
+          description_ar?: string;
+          description_en?: string;
+          category_slug: string;
+          icon?: string;
+          image?: string | null;
+          price: number;
+          compare_at_price?: number | null;
+          sales?: number;
+          stock?: number;
+          is_active?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          slug?: string;
+          name_ar?: string;
+          name_en?: string;
+          description_ar?: string;
+          description_en?: string;
+          category_slug?: string;
+          icon?: string;
+          image?: string | null;
+          price?: number;
+          compare_at_price?: number | null;
+          sales?: number;
+          stock?: number;
+          is_active?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
       };
     };
     Views: Record<string, never>;
