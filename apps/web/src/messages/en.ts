@@ -36,6 +36,11 @@ const en: Messages = {
     cart: 'Cart',
     rights: 'All rights reserved.',
   },
+  home: {
+    popular: 'Popular picks',
+    viewAllProducts: 'View all products',
+    allCategories: 'All categories',
+  },
   hero: {
     eyebrow: 'Discover the world of Rifad',
     line1: 'Everything you need',
