@@ -1,9 +1,9 @@
-/** إعدادات الفاتورة. عدّل القيم هنا فقط. الأسعار بنفس عملة config/site (ج.م). */
+/** إعدادات الفاتورة. عدّل القيم هنا فقط. الأسعار بنفس عملة config/site (ر.س). */
 export const checkoutConfig = {
   /** رسوم الشحن الثابتة. */
-  shippingFee: 60,
+  shippingFee: 15,
   /** الشحن مجاني لو المجموع الفرعي وصل لهذا الحد. */
-  freeShippingThreshold: 5000,
+  freeShippingThreshold: 1000,
 } as const;
 
 export function calculateTotals(subtotal: number) {
