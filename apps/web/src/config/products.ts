@@ -75,8 +75,8 @@ export const products: Product[] = [
         value: { ar: 'بورجندي وبيج', en: 'Burgundy & beige' },
       },
     ],
-    price: 1299,
-    compareAtPrice: 1599,
+    price: 90,
+    compareAtPrice: 110,
     sales: 1820,
   },
   {
@@ -102,8 +102,8 @@ export const products: Product[] = [
       },
       { label: { ar: 'الشاشة', en: 'Display' }, value: { ar: '15.6 بوصة', en: '15.6 inch' } },
     ],
-    price: 18499,
-    compareAtPrice: 20999,
+    price: 1290,
+    compareAtPrice: 1460,
     sales: 640,
   },
   {
@@ -128,8 +128,8 @@ export const products: Product[] = [
       },
       { label: { ar: 'مقاومة الماء', en: 'Water resistance' }, value: { ar: 'نعم', en: 'Yes' } },
     ],
-    price: 2199,
-    compareAtPrice: 2699,
+    price: 150,
+    compareAtPrice: 190,
     sales: 1250,
   },
   {
@@ -157,8 +157,8 @@ export const products: Product[] = [
         value: { ar: 'مقاومة للرذاذ', en: 'Splash resistant' },
       },
     ],
-    price: 899,
-    compareAtPrice: 1099,
+    price: 65,
+    compareAtPrice: 80,
     sales: 980,
   },
 ];
