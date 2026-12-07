@@ -2,7 +2,7 @@
 
 import { cartLinesSchema, checkoutCustomerSchema } from '@rifad/validators';
 import { calculateTotals } from '@/config/checkout';
-import { products } from '@/config/products';
+import { getCatalog } from '@/server/catalog';
 import { addOrder } from '@/server/database';
 import { getCurrentUser } from '@/server/session';
 import {
@@ -59,6 +59,7 @@ export async function placeOrderAction(input: {
     quantities.set(line.slug, Math.min((quantities.get(line.slug) ?? 0) + line.quantity, 99));
   }
 
+  const products = await getCatalog();
   const lines: OrderLine[] = [];
   for (const [slug, quantity] of quantities) {
     const product = products.find((item) => item.slug === slug);
