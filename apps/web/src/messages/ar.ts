@@ -133,7 +133,7 @@ const ar = {
       addToCart: 'أضف إلى السلة',
       added: 'تمت الإضافة',
       discount: 'خصم {percent}%',
-      currency: 'ج.م',
+      currency: 'ر.س',
       details: 'عرض التفاصيل',
       quantity: 'الكمية',
       increase: 'زيادة الكمية',
