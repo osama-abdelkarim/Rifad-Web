@@ -9,7 +9,7 @@ export const siteConfig = {
   ],
   trust: ['shipping', 'payment', 'support', 'returns'],
   /** كود العملة (ISO 4217) للبيانات المنظمة. النص المعروض في messages: catalog.product.currency */
-  currency: 'EGP',
+  currency: 'SAR',
 } as const;
 
 export type NavKey = (typeof siteConfig.nav)[number]['key'];
