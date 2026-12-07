@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { createServiceRoleSupabase } from '@rifad/supabase/service-role';
-import { products } from '@/config/products';
+import { getCatalog } from '@/server/catalog';
 import { Link, redirect } from '@/i18n/navigation';
 import { toLocale, type Locale } from '@/i18n/routing';
 import { getCurrentUser } from '@/server/session';
@@ -143,6 +143,8 @@ export default async function Page({ params }: PageProps) {
   }
 
   if (role !== 'admin') notFound();
+
+  const products = await getCatalog();
 
   const [customers, orders] = await Promise.all([
     supabase.from('store_users').select('id', { count: 'exact', head: true }),
