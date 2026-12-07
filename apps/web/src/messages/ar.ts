@@ -34,6 +34,11 @@ const ar = {
     cart: 'السلة',
     rights: 'جميع الحقوق محفوظة.',
   },
+  home: {
+    popular: 'الأكثر طلبًا',
+    viewAllProducts: 'كل المنتجات',
+    allCategories: 'كل الأقسام',
+  },
   hero: {
     eyebrow: 'اكتشف عالم رفاد',
     line1: 'كل ما تحتاجه',
