@@ -2,9 +2,16 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { setRequestLocale, getTranslations } from 'next-intl/server';
 import { createServiceRoleSupabase } from '@rifad/supabase/service-role';
-import { Link, redirect } from '@/i18n/navigation';
+import {
+  isOrderStatus,
+  orderStatusLabels,
+  orderStatusStyles,
+  orderStatuses,
+} from '@/features/admin/orderStatus';
+import { Link } from '@/i18n/navigation';
 import { toLocale, type Locale } from '@/i18n/routing';
-import { getCurrentUser } from '@/server/session';
+import { requireAdmin } from '@/server/admin';
+import { deleteOrderAction, updateOrderStatusAction } from '../../actions';
 
 export const metadata: Metadata = {
   title: 'تفاصيل الطلب',
@@ -36,6 +43,7 @@ type OrderDetail = {
   subtotal: number | string;
   shipping: number | string;
   total: number | string;
+  status: string | null;
   store_order_items: ItemRow[] | null;
 };
 
@@ -61,6 +69,13 @@ const text = {
     shipping: 'الشحن',
     total: 'الإجمالي النهائي',
     notFound: 'لا يوجد طلب بهذا الرقم.',
+    status: 'حالة الطلب',
+    statusHint: 'اختر الحالة ثم اضغط حفظ.',
+    save: 'حفظ الحالة',
+    saved: 'تم تحديث حالة الطلب.',
+    danger: 'حذف الطلب',
+    dangerHint: 'الحذف نهائي ولا يمكن التراجع عنه.',
+    delete: 'تأكيد الحذف',
   },
   en: {
     back: 'Back to orders',
@@ -83,6 +98,13 @@ const text = {
     shipping: 'Shipping',
     total: 'Total',
     notFound: 'No order with that number.',
+    status: 'Order status',
+    statusHint: 'Pick a status, then save.',
+    save: 'Save status',
+    saved: 'Order status updated.',
+    danger: 'Delete order',
+    dangerHint: 'Deletion is permanent and cannot be undone.',
+    delete: 'Confirm delete',
   },
 } as const;
 
@@ -98,7 +120,7 @@ function money(value: number, locale: Locale, currency: string) {
   return `${formatted} ${currency}`;
 }
 
-/** تفاصيل طلب واحد داخل لوحة التحكم، بنفس حماية صفحة /admin. */
+/** تفاصيل طلب واحد مع تعديل حالته وحذفه. */
 export default async function Page({ params }: PageProps) {
   const { locale: rawLocale, id } = await params;
   const locale = toLocale(rawLocale);
@@ -107,36 +129,20 @@ export default async function Page({ params }: PageProps) {
   const catalogText = await getTranslations({ locale, namespace: 'catalog.product' });
   const currency = catalogText('currency');
 
-  const user = await getCurrentUser().catch(() => null);
-  if (!user) {
-    redirect({ href: '/login', locale });
-    return null;
-  }
+  await requireAdmin(locale);
 
   const supabase = createServiceRoleSupabase();
-  let role: string | null = null;
-  try {
-    const roleResult = await supabase
-      .from('store_users')
-      .select('role')
-      .eq('id', user.id)
-      .maybeSingle();
-    role = roleResult.error ? null : (roleResult.data?.role ?? null);
-  } catch {
-    role = null;
-  }
-  if (role !== 'admin') notFound();
-
   const { data, error } = await supabase
     .from('store_orders')
     .select(
-      'id, created_at, customer_name, email, phone, city, address, payment, subtotal, shipping, total, store_order_items(slug, name_ar, name_en, unit_price, quantity, line_total)',
+      'id, created_at, customer_name, email, phone, city, address, payment, subtotal, shipping, total, status, store_order_items(slug, name_ar, name_en, unit_price, quantity, line_total)',
     )
     .eq('id', id)
     .maybeSingle();
 
   if (error || !data) notFound();
   const order = data as unknown as OrderDetail;
+  const status = order.status && isOrderStatus(order.status) ? order.status : 'pending';
 
   const dateFormat = new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-US', {
     dateStyle: 'full',
@@ -159,14 +165,47 @@ export default async function Page({ params }: PageProps) {
     <div className="mx-auto grid max-w-4xl gap-8 px-4 py-12">
       <div className="grid gap-2">
         <Link
-          href="/admin"
+          href="/admin/orders"
           className="text-sm text-ink-500 underline decoration-cream-300 underline-offset-4 hover:text-burgundy-900"
         >
           {t.back}
         </Link>
-        <h1 className="text-3xl font-bold text-burgundy-900">{t.title}</h1>
+        <div className="flex flex-wrap items-center gap-3">
+          <h1 className="text-3xl font-bold text-burgundy-900">{t.title}</h1>
+          <span
+            className={`inline-block rounded-full px-3 py-1 text-xs font-semibold ${orderStatusStyles[status]}`}
+          >
+            {orderStatusLabels[status][locale]}
+          </span>
+        </div>
         <p className="text-ink-700">{order.id}</p>
       </div>
+
+      <section className="grid gap-3 rounded-3xl bg-cream-50 p-6 ring-1 ring-cream-300">
+        <h2 className="text-lg font-semibold text-burgundy-900">{t.status}</h2>
+        <p className="text-sm text-ink-700">{t.statusHint}</p>
+        <form action={updateOrderStatusAction} className="flex flex-wrap items-center gap-3">
+          <input type="hidden" name="locale" value={locale} />
+          <input type="hidden" name="id" value={order.id} />
+          <select
+            name="status"
+            defaultValue={status}
+            className="h-11 rounded-xl border border-cream-300 bg-cream-50 px-3 text-sm text-ink-900 outline-none focus:border-burgundy-700 focus:ring-4 focus:ring-burgundy-100"
+          >
+            {orderStatuses.map((option) => (
+              <option key={option} value={option}>
+                {orderStatusLabels[option][locale]}
+              </option>
+            ))}
+          </select>
+          <button
+            type="submit"
+            className="h-11 rounded-xl bg-burgundy-900 px-5 text-sm font-semibold text-cream-50"
+          >
+            {t.save}
+          </button>
+        </form>
+      </section>
 
       <section className="grid gap-3 rounded-3xl bg-cream-50 p-6 ring-1 ring-cream-300">
         <h2 className="text-lg font-semibold text-burgundy-900">{t.customer}</h2>
@@ -198,9 +237,13 @@ export default async function Page({ params }: PageProps) {
                   <td className="p-4 text-ink-900">
                     {locale === 'ar' ? item.name_ar : item.name_en}
                   </td>
-                  <td className="p-4 text-ink-700">{money(Number(item.unit_price), locale, currency)}</td>
+                  <td className="p-4 text-ink-700">
+                    {money(Number(item.unit_price), locale, currency)}
+                  </td>
                   <td className="p-4 text-ink-700">{item.quantity}</td>
-                  <td className="p-4 text-ink-900">{money(Number(item.line_total), locale, currency)}</td>
+                  <td className="p-4 text-ink-900">
+                    {money(Number(item.line_total), locale, currency)}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -222,6 +265,21 @@ export default async function Page({ params }: PageProps) {
           <span>{money(Number(order.total), locale, currency)}</span>
         </div>
       </section>
+
+      <details className="rounded-3xl bg-cream-50 p-6 ring-1 ring-cream-300">
+        <summary className="cursor-pointer text-sm font-semibold text-rose-700">{t.danger}</summary>
+        <p className="mt-3 text-sm text-ink-700">{t.dangerHint}</p>
+        <form action={deleteOrderAction} className="mt-3">
+          <input type="hidden" name="locale" value={locale} />
+          <input type="hidden" name="id" value={order.id} />
+          <button
+            type="submit"
+            className="h-11 rounded-xl bg-rose-700 px-5 text-sm font-semibold text-white"
+          >
+            {t.delete}
+          </button>
+        </form>
+      </details>
     </div>
   );
 }
