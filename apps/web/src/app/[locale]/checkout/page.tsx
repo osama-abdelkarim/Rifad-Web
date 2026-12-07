@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { PageTransition } from '@/components/motion/PageTransition';
-import { products } from '@/config/products';
+import { getCatalog } from '@/server/catalog';
 import { CheckoutView } from '@/features/checkout/CheckoutView';
 import { toLocale } from '@/i18n/routing';
 import { toProductView } from '@/lib/catalog';
@@ -23,7 +23,7 @@ export default async function Page({ params }: PageProps) {
   const locale = toLocale((await params).locale);
   setRequestLocale(locale);
   const t = await getTranslations('checkout');
-  const catalog = products.map((product) => toProductView(product, locale));
+  const catalog = (await getCatalog()).map((product) => toProductView(product, locale));
 
   return (
     <PageTransition>
