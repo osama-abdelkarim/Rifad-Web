@@ -135,7 +135,7 @@ const en: Messages = {
       addToCart: 'Add to cart',
       added: 'Added',
       discount: '{percent}% off',
-      currency: 'EGP',
+      currency: 'SAR',
       details: 'View details',
       quantity: 'Quantity',
       increase: 'Increase quantity',
