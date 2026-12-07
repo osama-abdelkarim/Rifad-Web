@@ -5,6 +5,7 @@ import { ChevronDown, Columns2, RectangleHorizontal, Search, SearchX } from 'luc
 import { useTranslations } from 'next-intl';
 import { buttonVariants, cn } from '@rifad/ui';
 import { sortKeys, sortProducts, type ProductView, type SortKey } from '@/lib/catalog';
+import { ProductCard } from './ProductCard';
 import { ProductCarousel, type CarouselMode } from './ProductCarousel';
 
 type CategoryProductsProps = {
@@ -122,11 +123,21 @@ export function CategoryProducts({ products, categoryName }: CategoryProductsPro
       </div>
 
       {visibleProducts.length > 0 ? (
-        <ProductCarousel
-          products={visibleProducts}
-          mode={effectiveMode}
-          label={t('carousel.label', { category: categoryName })}
-        />
+        wide ? (
+          <ProductCarousel
+            products={visibleProducts}
+            mode={effectiveMode}
+            label={t('carousel.label', { category: categoryName })}
+          />
+        ) : (
+          <ul className="mx-auto grid max-w-[90rem] grid-cols-2 gap-3 px-5 pt-4">
+            {visibleProducts.map((product) => (
+              <li key={product.slug}>
+                <ProductCard product={product} />
+              </li>
+            ))}
+          </ul>
+        )
       ) : (
         <div className="mx-auto grid max-w-md justify-items-center gap-3 px-5 py-20 text-center">
           <span className="grid size-16 place-items-center rounded-full bg-cream-200 text-burgundy-700">
