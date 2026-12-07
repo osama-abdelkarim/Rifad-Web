@@ -90,16 +90,16 @@ export function ReceiptView() {
         </section>
 
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[28rem] text-start text-sm">
+          <table className="w-full text-start text-sm">
             <thead>
               <tr className="border-b border-cream-300 text-burgundy-900">
                 <th scope="col" className="py-2 text-start font-semibold">
                   {t('item')}
                 </th>
-                <th scope="col" className="py-2 text-start font-semibold">
+                <th scope="col" className="hidden py-2 text-start font-semibold sm:table-cell">
                   {t('quantity')}
                 </th>
-                <th scope="col" className="py-2 text-start font-semibold">
+                <th scope="col" className="hidden py-2 text-start font-semibold sm:table-cell">
                   {t('unitPrice')}
                 </th>
                 <th scope="col" className="py-2 text-end font-semibold">
@@ -110,9 +110,14 @@ export function ReceiptView() {
             <tbody className="text-ink-700">
               {order.lines.map((line) => (
                 <tr key={line.slug} className="border-b border-cream-200">
-                  <td className="py-3 font-medium text-ink-900">{line.name[locale]}</td>
-                  <td className="py-3">{line.quantity}</td>
-                  <td className="py-3">
+                  <td className="py-3 font-medium text-ink-900">
+                    {line.name[locale]}
+                    <span className="mt-1 block text-xs font-normal text-ink-500 sm:hidden">
+                      <Money value={line.unitPrice} /> × {line.quantity}
+                    </span>
+                  </td>
+                  <td className="hidden py-3 sm:table-cell">{line.quantity}</td>
+                  <td className="hidden py-3 sm:table-cell">
                     <Money value={line.unitPrice} />
                   </td>
                   <td className="py-3 text-end">
