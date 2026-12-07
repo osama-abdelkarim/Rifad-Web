@@ -3,12 +3,15 @@ import { PageTransition } from '@/components/motion/PageTransition';
 import { Link } from '@/i18n/navigation';
 import { toLocale } from '@/i18n/routing';
 import { featuredCategories } from '@/config/categories';
-import { products } from '@/config/products';
+import { getCatalog } from '@/server/catalog';
 import { ProductCard } from '@/features/catalog/ProductCard';
 import { TrustBar } from '@/features/home/trust/TrustBar';
 import { sortProducts, toProductView } from '@/lib/catalog';
 
 type PageProps = { params: Promise<{ locale: string }> };
+
+/** الأسعار تُقرأ من قاعدة البيانات، فالكتالوج يتغير مع كل تعديل من لوحة التحكم. */
+export const revalidate = 0;
 
 export default async function HomePage({ params }: PageProps) {
   const locale = toLocale((await params).locale);
@@ -17,6 +20,7 @@ export default async function HomePage({ params }: PageProps) {
   const hero = await getTranslations('hero');
   const home = await getTranslations('home');
   const categoryNames = await getTranslations('categories.names');
+  const products = await getCatalog();
 
   const picks = sortProducts(
     products.map((product) => toProductView(product, locale)),
