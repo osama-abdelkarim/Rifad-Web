@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { PageTransition } from '@/components/motion/PageTransition';
 import { categories, getCategory, type CategorySlug } from '@/config/categories';
-import { getProductsByCategory } from '@/config/products';
+import { getCatalogByCategory } from '@/server/catalog';
 import { CategoryHeader } from '@/features/catalog/CategoryHeader';
 import { CategoryProducts } from '@/features/catalog/CategoryProducts';
 import { CategoryWaves } from '@/features/catalog/CategoryWaves';
@@ -17,6 +17,7 @@ type CategoryPageProps = {
 };
 
 export const dynamicParams = false;
+export const revalidate = 0;
 
 export function generateStaticParams() {
   return categories.map((category) => ({ slug: category.slug }));
@@ -45,7 +46,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
   if (!category) notFound();
 
   const names = await getTranslations('categories.names');
-  const products = getProductsByCategory(category.slug).map((product) =>
+  const products = (await getCatalogByCategory(category.slug)).map((product) =>
     toProductView(product, locale),
   );
 
