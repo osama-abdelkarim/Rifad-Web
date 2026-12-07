@@ -1,22 +1,23 @@
 import type { MetadataRoute } from 'next';
 import { categories } from '@/config/categories';
-import { products } from '@/config/products';
+import { getCatalog } from '@/server/catalog';
 import { siteConfig } from '@/config/site';
 import { localePath } from '@/i18n/paths';
 import { routing } from '@/i18n/routing';
 
-const routes = [
-  '',
-  '/shop',
-  '/categories',
-  ...categories.map((category) => `/categories/${category.slug}`),
-  ...products.map((product) => `/categories/${product.categorySlug}/${product.slug}`),
-  '/offers',
-  '/about',
-  '/contact',
-];
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const products = await getCatalog();
+  const routes = [
+    '',
+    '/shop',
+    '/categories',
+    ...categories.map((category) => `/categories/${category.slug}`),
+    ...products.map((product) => `/categories/${product.categorySlug}/${product.slug}`),
+    '/offers',
+    '/about',
+    '/contact',
+  ];
 
-export default function sitemap(): MetadataRoute.Sitemap {
   return routes.flatMap((route) =>
     routing.locales.map((locale) => ({
       url: `${siteConfig.url}${localePath(locale, route || '/')}`,
