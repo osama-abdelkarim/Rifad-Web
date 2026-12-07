@@ -55,9 +55,9 @@ export default async function HomePage({ params }: PageProps) {
 
       {/* شرائح الأقسام */}
       <nav aria-label={home('allCategories')} className="bg-cream-100">
-        <ul className="mx-auto flex max-w-[90rem] flex-wrap items-center gap-2 px-5 pt-5 md:px-10">
+        <ul className="mx-auto flex max-w-[90rem] snap-x items-center gap-2 overflow-x-auto px-5 pt-5 pb-1 [-ms-overflow-style:none] [scrollbar-width:none] md:flex-wrap md:overflow-visible md:px-10">
           {featuredCategories.map((category) => (
-            <li key={category.slug}>
+            <li key={category.slug} className="shrink-0 snap-start">
               <Link
                 href={`/categories/${category.slug}`}
                 className="inline-flex items-center rounded-full bg-cream-50 px-4 py-2 text-sm text-ink-800 ring-1 ring-cream-300 transition-colors hover:bg-burgundy-100 hover:text-burgundy-900"
@@ -66,7 +66,7 @@ export default async function HomePage({ params }: PageProps) {
               </Link>
             </li>
           ))}
-          <li>
+          <li className="shrink-0 snap-start">
             <Link
               href="/categories"
               className="inline-flex items-center rounded-full bg-cream-50 px-4 py-2 text-sm font-medium text-burgundy-800 ring-1 ring-cream-300 transition-colors hover:bg-burgundy-100"
@@ -91,7 +91,7 @@ export default async function HomePage({ params }: PageProps) {
               {home('viewAllProducts')}
             </Link>
           </div>
-          <ul className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="mt-4 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
             {picks.map((product) => (
               <li key={product.slug}>
                 <ProductCard product={product} />
