@@ -10,6 +10,13 @@ const nextConfig: NextConfig = {
   transpilePackages: ['@rifad/ui', '@rifad/supabase', '@rifad/validators'],
   images: {
     formats: ['image/avif', 'image/webp'],
+    remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: 'hfpqnpdfzouajquqrltk.supabase.co',
+        pathname: '/storage/v1/object/public/products/**',
+      },
+    ],
   },
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];
