@@ -3,7 +3,8 @@ import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { PageTransition } from '@/components/motion/PageTransition';
 import { getCategory } from '@/config/categories';
-import { getProduct, getProductsByCategory, products } from '@/config/products';
+import { products } from '@/config/products';
+import { getCatalogByCategory, getCatalogProduct } from '@/server/catalog';
 import { siteConfig } from '@/config/site';
 import { ProductDetails } from '@/features/catalog/ProductDetails';
 import { localePath } from '@/i18n/paths';
@@ -16,7 +17,7 @@ type ProductPageProps = {
   params: Promise<{ locale: string; slug: string; product: string }>;
 };
 
-export const dynamicParams = false;
+export const revalidate = 0;
 
 export function generateStaticParams() {
   return products.map((product) => ({ slug: product.categorySlug, product: product.slug }));
@@ -25,8 +26,8 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
   const { locale: rawLocale, slug, product: productSlug } = await params;
   const locale = toLocale(rawLocale);
-  const product = getProduct(slug, productSlug);
-  if (!product) return {};
+  const product = await getCatalogProduct(productSlug);
+  if (!product || product.categorySlug !== slug) return {};
   const path = `/categories/${slug}/${productSlug}`;
   return {
     title: product.name[locale],
@@ -47,11 +48,11 @@ export default async function ProductPage({ params }: ProductPageProps) {
   setRequestLocale(locale);
 
   const category = getCategory(slug);
-  const product = getProduct(slug, productSlug);
-  if (!category || !product) notFound();
+  const product = await getCatalogProduct(productSlug);
+  if (!category || !product || product.categorySlug !== slug) notFound();
 
   const view = toProductView(product, locale);
-  const related = getProductsByCategory(category.slug)
+  const related = (await getCatalogByCategory(category.slug))
     .filter((item) => item.slug !== product.slug)
     .slice(0, 3)
     .map((item) => toProductView(item, locale));
